@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OfertasPRO - Gestión de Ofertas y Precios</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#1e293b;--text2:#475569;--text3:#94a3b8;--blue:#2563eb;--blue-light:#eff6ff;--blue-dark:#1d4ed8;--green:#16a34a;--red:#dc2626;--amber:#d97706;--purple:#7c3aed;--sidebar:#0f172a;--sidebar-hover:#1e293b;--sidebar-active:rgba(37,99,235,.2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+button{cursor:pointer;border:none;font-family:inherit}
+input,select,textarea{font-family:inherit;font-size:13px}
+.sidebar{width:220px;background:var(--sidebar);color:#fff;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-logo{padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.08);font-weight:800;font-size:15px;letter-spacing:.5px}
+.sidebar-logo span{color:#60a5fa}
+.sidebar nav{flex:1;padding:8px 0;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 18px;color:#94a3b8;font-size:13px;font-weight:500;background:none;transition:all .15s;text-align:left}
+.nav-item:hover{color:#e2e8f0;background:var(--sidebar-hover)}
+.nav-item.active{color:#93c5fd;background:var(--sidebar-active);border-right:2px solid #60a5fa;font-weight:700}
+.nav-item .icon{font-size:16px;width:22px;text-align:center;flex-shrink:0}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:52px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0}
+.topbar h1{font-size:15px;font-weight:700;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text2)}
+.content{flex:1;overflow-y:auto;padding:24px}
+.card{background:var(--card);border-radius:12px;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.04);margin-bottom:16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #f1f5f9}
+.card-header h3{font-size:13px;font-weight:700;color:var(--text)}
+.card-body{padding:20px}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.kpi-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:6px}
+.kpi-value{font-size:22px;font-weight:800;color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;transition:all .15s}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-dark)}
+.btn-secondary{background:#f1f5f9;color:var(--text2);border:1px solid var(--border)}.btn-secondary:hover{background:#e2e8f0}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#b91c1c}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{background:#15803d}
+.btn-ghost{background:none;color:var(--text2)}.btn-ghost:hover{background:#f8fafc}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3)}
+.form-input,.form-select{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);background:#fff;outline:none;transition:border .15s}
+.form-input:focus,.form-select:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+.form-grid{display:grid;gap:14px}
+.cols-2{grid-template-columns:1fr 1fr}.cols-3{grid-template-columns:1fr 1fr 1fr}.cols-4{grid-template-columns:1fr 1fr 1fr 1fr}.cols-5{grid-template-columns:1fr 1fr 1fr 1fr 1fr}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#f8fafc;color:var(--text2);font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.5px;padding:10px 12px;text-align:left;border-bottom:2px solid var(--border);position:sticky;top:0;z-index:1;cursor:pointer;user-select:none;white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid #f8fafc;color:var(--text);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:hover td{background:#fafbfc}
+tr.best td{background:#f0fdf4}
+.text-right{text-align:right}.text-center{text-align:center}.font-bold{font-weight:700}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600}
+.badge-blue{background:#eff6ff;color:#2563eb}.badge-green{background:#f0fdf4;color:#16a34a}.badge-red{background:#fef2f2;color:#dc2626}.badge-amber{background:#fffbeb;color:#d97706}.badge-purple{background:#faf5ff;color:#7c3aed}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tab{padding:10px 18px;font-size:12px;font-weight:600;color:var(--text3);background:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab:hover{color:var(--text2)}.tab.active{color:var(--blue);border-color:var(--blue)}
+.total-box{background:var(--blue-light);border:2px solid #bfdbfe;border-radius:10px;padding:12px;text-align:center}
+.total-label{font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase}
+.total-value{font-size:20px;font-weight:800;color:#1e40af}
+.recommendation{background:linear-gradient(135deg,#f0fdf4,#eff6ff);border:2px solid #86efac;border-radius:14px;padding:22px;display:flex;gap:16px;align-items:flex-start;margin-bottom:16px}
+.recommendation .r-icon{font-size:36px}
+.recommendation h3{font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px}
+.recommendation p{font-size:13px;color:var(--text2)}
+.score-bar{width:60px;height:6px;background:#e2e8f0;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:4px}
+.score-fill{height:100%;border-radius:3px;background:var(--blue)}
+.chart-container{position:relative;height:280px}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pagination{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid #f1f5f9;margin-top:12px}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;text-align:center}
+.empty .e-icon{font-size:48px;margin-bottom:10px}
+.empty h3{font-size:16px;font-weight:700;color:var(--text2);margin-bottom:4px}
+.empty p{font-size:13px;color:var(--text3);max-width:400px}
+.toast{position:fixed;bottom:24px;right:24px;z-index:1000;padding:12px 20px;border-radius:12px;color:#fff;font-size:13px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.15);animation:slideUp .3s ease-out;display:flex;align-items:center;gap:10px}
+.toast-success{background:var(--green)}.toast-error{background:var(--red)}.toast-info{background:var(--blue)}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.file-input{display:block;width:100%;font-size:13px;color:var(--text2)}
+.file-input::file-selector-button{padding:8px 16px;border-radius:8px;border:none;background:var(--blue-light);color:var(--blue);font-weight:600;font-size:12px;cursor:pointer;margin-right:12px}
+.methods-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
+.method-box{background:#f8fafc;border-radius:8px;padding:12px;text-align:center}
+.method-box .weight{font-size:18px;font-weight:800;color:var(--text)}
+.method-box .label{font-size:11px;font-weight:600;color:var(--text2);margin-top:2px}
+.method-box .desc{font-size:10px;color:var(--text3);margin-top:2px}
+.reasons{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.reason{font-size:10px;background:#f0fdf4;color:#15803d;padding:2px 8px;border-radius:99px}
+
+/* SEARCHABLE COMBO */
+.combo{position:relative}
+.combo-input{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);background:#fff;outline:none;transition:border .15s}
+.combo-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+.combo-list{position:absolute;top:100%;left:0;right:0;max-height:220px;overflow-y:auto;background:#fff;border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:30;display:none}
+.combo.open .combo-list{display:block}
+.combo-item{padding:7px 12px;font-size:12px;cursor:pointer;color:var(--text);transition:background .1s}
+.combo-item:hover,.combo-item.highlighted{background:var(--blue-light);color:var(--blue)}
+.combo-item .code{font-weight:700;margin-right:6px;color:var(--blue)}
+.combo-empty{padding:10px 12px;font-size:12px;color:var(--text3);font-style:italic}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">🏭 OFERTAS<span>PRO</span></div>
+  <nav id="nav"></nav>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <h1 id="page-title">Dashboard</h1>
+    <div class="topbar-right"><span class="badge badge-purple">admin</span><span>👤 Admin</span></div>
+  </header>
+  <div class="content" id="content"></div>
+</div>
+<div id="toast-container"></div>
+
+<script>
+const API='';
+let currentPage='dashboard', chartInstances={}, maestroTab='articulos';
+const NAV=[{id:'dashboard',icon:'📊',label:'Dashboard'},{id:'precios-nuevo',icon:'💰',label:'Registrar Precio'},{id:'precios-buscar',icon:'🔍',label:'Búsqueda Avanzada'},{id:'comparativa',icon:'⚖️',label:'Comparativa'},{id:'evolucion',icon:'📈',label:'Evolución Precios'},{id:'decision',icon:'🎯',label:'Ayuda a Decisión'},{id:'maestros',icon:'🗂️',label:'Datos Maestros'},{id:'audit',icon:'📝',label:'Auditoría'}];
+const COLORS=['#2563eb','#dc2626','#16a34a','#d97706','#7c3aed','#db2777','#0891b2','#65a30d','#ea580c','#6366f1'];
+let CACHE={articulos:[],proveedores:[],origenes:[],monedas:[],icoterms:[],logisticas:[]};
+
+const fmt=n=>n==null?'':Number(n).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:4});
+const fmtDate=d=>d?new Date(d+'T00:00:00').toLocaleDateString('es-ES'):'';
+const today=()=>new Date().toISOString().split('T')[0];
+const $=s=>document.querySelector(s);
+
+function toast(msg,type='success'){const el=document.createElement('div');el.className=`toast toast-${type}`;el.innerHTML=`${msg}<button onclick="this.parentElement.remove()" style="background:none;color:rgba(255,255,255,.7);font-size:16px;margin-left:8px">&times;</button>`;document.getElementById('toast-container').appendChild(el);setTimeout(()=>el.remove(),3500);}
+async function api(path,opts={}){try{const r=await fetch(API+path,opts);if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.detail||'Error '+r.status);}return r.json();}catch(e){toast(e.message,'error');throw e;}}
+function destroyCharts(){Object.values(chartInstances).forEach(c=>{try{c.destroy();}catch(e){}});chartInstances={};}
+
+// ============================================================
+// SEARCHABLE COMBO COMPONENT
+// ============================================================
+function createCombo(containerId, items, onSelect, placeholder='Buscar...'){
+  // items: [{value, label, code, desc}]
+  const container=document.getElementById(containerId);
+  if(!container)return;
+  const inputId=containerId+'-input';
+  container.innerHTML=`<div class="combo" id="${containerId}-wrap"><input class="combo-input" id="${inputId}" placeholder="${placeholder}" autocomplete="off"><div class="combo-list" id="${containerId}-list"></div></div>`;
+  const input=document.getElementById(inputId);
+  const list=document.getElementById(containerId+'-list');
+  const wrap=document.getElementById(containerId+'-wrap');
+  let highlighted=-1;
+
+  function renderList(filter=''){
+    const f=filter.toLowerCase();
+    const filtered=f?items.filter(i=>(i.code||'').toLowerCase().includes(f)||(i.desc||'').toLowerCase().includes(f)||(i.label||'').toLowerCase().includes(f)):items;
+    highlighted=-1;
+    if(!filtered.length){list.innerHTML='<div class="combo-empty">Sin resultados</div>';return;}
+    list.innerHTML=filtered.slice(0,50).map((item,i)=>`<div class="combo-item" data-idx="${i}" data-value="${item.value}"><span class="code">${item.code||item.value}</span>${item.desc||''}</div>`).join('');
+    list.querySelectorAll('.combo-item').forEach(el=>{
+      el.onmousedown=e=>{e.preventDefault();selectItem(el.dataset.value);};
+    });
+  }
+
+  function selectItem(val){
+    const item=items.find(i=>i.value===val);
+    if(item){input.value=item.code?`${item.code} - ${item.desc||''}`:item.label||item.value;wrap.classList.remove('open');onSelect(item);}
+  }
+
+  function highlightMove(dir){
+    const els=list.querySelectorAll('.combo-item');
+    if(!els.length)return;
+    if(highlighted>=0&&els[highlighted])els[highlighted].classList.remove('highlighted');
+    highlighted+=dir;
+    if(highlighted<0)highlighted=els.length-1;
+    if(highlighted>=els.length)highlighted=0;
+    els[highlighted].classList.add('highlighted');
+    els[highlighted].scrollIntoView({block:'nearest'});
+  }
+
+  input.onfocus=()=>{renderList(input.value);wrap.classList.add('open');};
+  input.oninput=()=>{renderList(input.value);wrap.classList.add('open');};
+  input.onblur=()=>{setTimeout(()=>wrap.classList.remove('open'),200);};
+  input.onkeydown=e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();highlightMove(1);}
+    else if(e.key==='ArrowUp'){e.preventDefault();highlightMove(-1);}
+    else if(e.key==='Enter'){
+      e.preventDefault();
+      const els=list.querySelectorAll('.combo-item');
+      if(highlighted>=0&&els[highlighted])selectItem(els[highlighted].dataset.value);
+      else if(els.length===1)selectItem(els[0].dataset.value);
+    }
+    else if(e.key==='Escape')wrap.classList.remove('open');
+  };
+
+  return {setValue:(val)=>{const item=items.find(i=>i.value===val);if(item)input.value=item.code?`${item.code} - ${item.desc||''}`:item.label;},getValue:()=>input.value,clear:()=>{input.value='';}};
+}
+
+// NAV
+function renderNav(){const nav=$('#nav');nav.innerHTML=NAV.map(n=>`<button class="nav-item ${currentPage===n.id?'active':''}" data-page="${n.id}"><span class="icon">${n.icon}</span>${n.label}</button>`).join('');nav.querySelectorAll('.nav-item').forEach(b=>{b.onclick=()=>{currentPage=b.dataset.page;renderNav();renderPage();}});}
+async function renderPage(){destroyCharts();$('#page-title').textContent=NAV.find(n=>n.id===currentPage)?.label||'';await loadCache();const c=$('#content');switch(currentPage){case'dashboard':await renderDashboard(c);break;case'precios-nuevo':await renderPrecioNuevo(c);break;case'precios-buscar':await renderBusqueda(c);break;case'comparativa':await renderComparativa(c);break;case'evolucion':await renderEvolucion(c);break;case'decision':await renderDecision(c);break;case'maestros':await renderMaestros(c);break;case'audit':await renderAudit(c);break;}}
+async function loadCache(){try{const t=['articulos','proveedores','origenes','monedas','icoterms','logisticas'];const r=await Promise.all(t.map(x=>api(`/api/maestros/${x}`).catch(()=>({data:[]}))));t.forEach((x,i)=>{CACHE[x]=r[i].data||[];});}catch(e){}}
+
+// Helper to build combo items for articles and suppliers
+function artItems(){return CACHE.articulos.map(a=>({value:a['Nº']||a.id||'',code:a['Nº']||a.id||'',desc:(a['Descripción']||a.descripcion||'').substring(0,50),label:`${a['Nº']||''} - ${a['Descripción']||''}`}));}
+function provItems(){return CACHE.proveedores.map(p=>({value:p['Nº']||p.id||'',code:p['Nº']||p.id||'',desc:(p['Nombre']||p.nombre||'').substring(0,50),label:`${p['Nº']||''} - ${p['Nombre']||''}`}));}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+async function renderDashboard(c){
+  let d;try{d=await api('/api/analisis/dashboard');}catch{c.innerHTML='<div class="empty"><span class="e-icon">📊</span><h3>Error</h3></div>';return;}
+  if(d.total_precios===0){c.innerHTML=`<div class="empty"><span class="e-icon">🚀</span><h3>¡Bienvenido a OfertasPRO!</h3><p>Comienza importando datos maestros y registrando precios.</p><div style="margin-top:16px;display:flex;gap:10px;justify-content:center"><button class="btn btn-primary" onclick="currentPage='maestros';renderNav();renderPage()">🗂️ Importar Maestros</button><button class="btn btn-secondary" onclick="currentPage='precios-nuevo';renderNav();renderPage()">💰 Registrar Precio</button></div></div>`;return;}
+  c.innerHTML=`<div class="kpi-grid"><div class="kpi"><div class="kpi-label">Total Ofertas</div><div class="kpi-value">${d.total_precios}</div></div><div class="kpi"><div class="kpi-label">Proveedores Activos</div><div class="kpi-value">${d.proveedores_activos}</div></div><div class="kpi"><div class="kpi-label">Artículos Cotizados</div><div class="kpi-value">${d.articulos_cotizados}</div></div><div class="kpi"><div class="kpi-label">Últimos 30 días</div><div class="kpi-value">${d.last_30_days}</div></div><div class="kpi"><div class="kpi-label">Precio Medio</div><div class="kpi-value">${fmt(d.avg_price)}€</div></div></div><div class="chart-row"><div class="card"><div class="card-header"><h3>📈 Evolución Precio Medio Mensual</h3></div><div class="card-body"><div class="chart-container"><canvas id="ch-m"></canvas></div></div></div><div class="card"><div class="card-header"><h3>🏢 Ranking Proveedores</h3></div><div class="card-body"><div class="chart-container"><canvas id="ch-r"></canvas></div></div></div></div>`;
+  if(d.monthly.length>1)chartInstances.m=new Chart($('#ch-m'),{type:'line',data:{labels:d.monthly.map(m=>m.month),datasets:[{label:'Precio medio',data:d.monthly.map(m=>m.avg),borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.1)',borderWidth:2.5,fill:true,tension:.3,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:false}}}});
+  if(d.prov_ranking.length)chartInstances.r=new Chart($('#ch-r'),{type:'bar',data:{labels:d.prov_ranking.map(p=>p.name.substring(0,20)),datasets:[{label:'Nº ofertas',data:d.prov_ranking.map(p=>p.count),backgroundColor:'#2563eb',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}}}});
+}
+
+// ============================================================
+// REGISTRO DE PRECIO — con combos buscables
+// ============================================================
+let pForm={};
+async function renderPrecioNuevo(c){
+  const monOpts=CACHE.monedas.map(m=>`<option value="${m['Moneda']||m.moneda||m}">${m['Moneda']||m.moneda||m}</option>`).join('');
+  const origOpts=CACHE.origenes.map(o=>`<option value="${o['Origenes']||o.origen||o}">${o['Origenes']||o.origen||o}</option>`).join('');
+  const icoOpts=CACHE.icoterms.map(i=>`<option value="${i['Icoterms']||i.icoterm||i}">${i['Icoterms']||i.icoterm||i}</option>`).join('');
+  const logOpts=CACHE.logisticas.map(l=>`<option value="${l['Logistica']||l.logistica||l}">${l['Logistica']||l.logistica||l}</option>`).join('');
+
+  pForm={art_id:'',art_desc:'',prov_id:'',prov_name:''};
+
+  c.innerHTML=`
+    <div style="max-width:900px;margin:0 auto">
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <button class="btn btn-primary tab-mode" data-mode="manual" onclick="switchPM('manual')">✏️ Registro Manual</button>
+        <button class="btn btn-secondary tab-mode" data-mode="import" onclick="switchPM('import')">📥 Importar CSV</button>
+      </div>
+      <div id="p-manual">
+        <div class="card"><div class="card-header"><h3>Registrar nueva oferta de precio</h3></div><div class="card-body">
+          <div class="form-grid cols-3" style="margin-bottom:14px">
+            <div class="form-group"><label class="form-label">Fecha oferta *</label><input type="date" id="p-fecha" class="form-input" value="${today()}"></div>
+            <div class="form-group"><label class="form-label">Artículo (código) * — teclea para buscar</label><div id="combo-art-code"></div></div>
+            <div class="form-group"><label class="form-label">Artículo (descripción) — teclea para buscar</label><div id="combo-art-desc"></div></div>
+          </div>
+          <div class="form-grid cols-4" style="margin-bottom:14px">
+            <div class="form-group"><label class="form-label">Origen</label><select id="p-origen" class="form-select"><option value="">Seleccionar...</option>${origOpts}</select></div>
+            <div class="form-group"><label class="form-label">Cosecha (año)</label><input id="p-cosecha" class="form-input" value="${new Date().getFullYear()}" placeholder="2025"></div>
+            <div class="form-group"><label class="form-label">Logística</label><select id="p-logistica" class="form-select"><option value="">Seleccionar...</option>${logOpts}</select></div>
+            <div class="form-group"><label class="form-label">Incoterm</label><select id="p-icoterm" class="form-select"><option value="">Seleccionar...</option>${icoOpts}</select></div>
+          </div>
+          <div class="form-grid cols-3" style="margin-bottom:14px">
+            <div class="form-group"><label class="form-label">Proveedor (código) * — teclea para buscar</label><div id="combo-prov-code"></div></div>
+            <div class="form-group"><label class="form-label">Proveedor (nombre) — teclea para buscar</label><div id="combo-prov-desc"></div></div>
+            <div></div>
+          </div>
+          <div class="form-grid cols-5" style="margin-bottom:14px;align-items:end">
+            <div class="form-group"><label class="form-label">Precio compra *</label><input type="number" step="0.0001" id="p-precio" class="form-input" oninput="calcTotal()"></div>
+            <div class="form-group"><label class="form-label">Moneda compra</label><select id="p-mon-c" class="form-select"><option value="€" selected>€</option>${monOpts}</select></div>
+            <div class="form-group"><label class="form-label">Gastos</label><input type="number" step="0.01" id="p-gastos" class="form-input" value="0" oninput="calcTotal()"></div>
+            <div class="form-group"><label class="form-label">Moneda gastos</label><select id="p-mon-g" class="form-select"><option value="€" selected>€</option>${monOpts}</select></div>
+            <div class="total-box"><div class="total-label">Total</div><div class="total-value" id="p-total">0,00 €</div></div>
+          </div>
+          <div class="form-group" style="margin-bottom:16px"><label class="form-label">Observaciones</label><input id="p-obs" class="form-input" placeholder="Notas adicionales..."></div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="savePrecio()">💾 Guardar Precio</button>
+            <button class="btn btn-secondary" onclick="renderPrecioNuevo($('#content'))">Limpiar</button>
+          </div>
+        </div></div>
+      </div>
+      <div id="p-import" style="display:none">
+        <div class="card"><div class="card-header"><h3>Importación masiva de precios desde CSV</h3></div><div class="card-body">
+          <p style="font-size:13px;color:var(--text2);margin-bottom:12px">CSV con columnas: fecha_oferta, articulo_id, articulo_desc, proveedor_id, proveedor_nombre, origen, precio_compra, moneda_compra, icoterm, gastos, cosecha, logistica, observaciones</p>
+          <input type="file" accept=".csv,.txt" class="file-input" id="imp-p-file" onchange="prevImpP()">
+          <div id="imp-p-prev" style="margin-top:16px"></div>
+        </div></div>
+      </div>
+    </div>`;
+
+  // Initialize searchable combos for ARTICLE
+  const aItems=artItems();
+  // By code
+  createCombo('combo-art-code', aItems, item=>{
+    pForm.art_id=item.value; pForm.art_desc=item.desc;
+    // Sync description combo
+    const di=document.getElementById('combo-art-desc-input');
+    if(di)di.value=item.desc;
+  }, 'Teclea código o descripción...');
+  // By description (same items but search-oriented to desc)
+  const aItemsDesc=CACHE.articulos.map(a=>({value:a['Nº']||a.id||'',code:a['Nº']||a.id||'',desc:(a['Descripción']||a.descripcion||'').substring(0,50),label:a['Descripción']||a.descripcion||''}));
+  createCombo('combo-art-desc', aItemsDesc, item=>{
+    pForm.art_id=item.value; pForm.art_desc=item.desc;
+    const ci=document.getElementById('combo-art-code-input');
+    if(ci)ci.value=`${item.code} - ${item.desc}`;
+  }, 'Teclea descripción...');
+
+  // Initialize searchable combos for SUPPLIER
+  const pItems=provItems();
+  createCombo('combo-prov-code', pItems, item=>{
+    pForm.prov_id=item.value; pForm.prov_name=item.desc;
+    const di=document.getElementById('combo-prov-desc-input');
+    if(di)di.value=item.desc;
+  }, 'Teclea código o nombre...');
+  const pItemsDesc=CACHE.proveedores.map(p=>({value:p['Nº']||p.id||'',code:p['Nº']||p.id||'',desc:(p['Nombre']||p.nombre||'').substring(0,50),label:p['Nombre']||p.nombre||''}));
+  createCombo('combo-prov-desc', pItemsDesc, item=>{
+    pForm.prov_id=item.value; pForm.prov_name=item.desc;
+    const ci=document.getElementById('combo-prov-code-input');
+    if(ci)ci.value=`${item.code} - ${item.desc}`;
+  }, 'Teclea nombre...');
+}
+
+function switchPM(m){$('#p-manual').style.display=m==='manual'?'block':'none';$('#p-import').style.display=m==='import'?'block':'none';document.querySelectorAll('.tab-mode').forEach(b=>{b.className=`btn ${b.dataset.mode===m?'btn-primary':'btn-secondary'} tab-mode`;});}
+function calcTotal(){const p=parseFloat($('#p-precio')?.value||0),g=parseFloat($('#p-gastos')?.value||0);const el=$('#p-total');if(el)el.textContent=fmt(p+g)+' €';}
+
+async function savePrecio(){
+  const body={fecha_oferta:$('#p-fecha').value,articulo_id:pForm.art_id,articulo_desc:pForm.art_desc,origen:$('#p-origen').value,cosecha:$('#p-cosecha').value,logistica:$('#p-logistica').value,proveedor_id:pForm.prov_id,proveedor_nombre:pForm.prov_name,precio_compra:$('#p-precio').value||'0',moneda_compra:$('#p-mon-c').value,icoterm:$('#p-icoterm').value,gastos:$('#p-gastos').value||'0',moneda_gastos:$('#p-mon-g').value,observaciones:$('#p-obs').value};
+  if(!body.articulo_id||!body.proveedor_id||!body.precio_compra||!body.fecha_oferta){toast('Rellena los campos obligatorios (*)','error');return;}
+  await api('/api/precios',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  toast('Precio registrado correctamente');renderPrecioNuevo($('#content'));
+}
+function prevImpP(){const f=document.getElementById('imp-p-file').files[0];if(!f)return;const r=new FileReader();r.onload=e=>{const n=e.target.result.replace(/\r\n/g,'\n').split('\n').filter(l=>l.trim()).length-1;document.getElementById('imp-p-prev').innerHTML=`<p style="font-size:13px;font-weight:600">${n} registros detectados</p><div style="display:flex;gap:10px;margin-top:12px"><button class="btn btn-success" onclick="confImpP()">✅ Confirmar (${n})</button><button class="btn btn-secondary" onclick="document.getElementById('imp-p-prev').innerHTML=''">Cancelar</button></div>`;};r.readAsText(f,'UTF-8');}
+async function confImpP(){const f=document.getElementById('imp-p-file').files[0];if(!f)return;const fd=new FormData();fd.append('file',f);const r=await api('/api/precios/import',{method:'POST',body:fd});toast(`${r.imported} precios importados`);document.getElementById('imp-p-prev').innerHTML='';}
+
+// ============================================================
+// BÚSQUEDA
+// ============================================================
+async function renderBusqueda(c,filters={}){
+  const f=Object.assign({proveedor:'',articulo:'',fecha_desde:'',fecha_hasta:'',texto:'',origen:'',page:0},filters);
+  let d;try{const p=new URLSearchParams({proveedor:f.proveedor,articulo:f.articulo,fecha_desde:f.fecha_desde,fecha_hasta:f.fecha_hasta,texto:f.texto,origen:f.origen,sort_by:'fecha_oferta',sort_dir:'desc',page:f.page,per_page:30});d=await api(`/api/precios?${p}`);}catch{return;}
+  const tp=Math.ceil(d.total/30);
+  c.innerHTML=`<div class="card"><div class="card-body">
+    <div class="form-grid cols-5"><div class="form-group"><label class="form-label">Proveedor</label><input class="form-input" id="f-prov" value="${f.proveedor}" placeholder="Nombre o código"></div><div class="form-group"><label class="form-label">Artículo</label><input class="form-input" id="f-art" value="${f.articulo}" placeholder="Descripción o código"></div><div class="form-group"><label class="form-label">Origen</label><input class="form-input" id="f-orig" value="${f.origen}" placeholder="País"></div><div class="form-group"><label class="form-label">Fecha desde</label><input type="date" class="form-input" id="f-desde" value="${f.fecha_desde}"></div><div class="form-group"><label class="form-label">Fecha hasta</label><input type="date" class="form-input" id="f-hasta" value="${f.fecha_hasta}"></div></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid #f1f5f9"><span style="font-size:12px;color:var(--text3)">${d.total} resultados</span><div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" onclick="searchP()">🔍 Buscar</button><button class="btn btn-ghost btn-sm" onclick="renderBusqueda($('#content'))">Limpiar</button><button class="btn btn-secondary btn-sm" onclick="exportP()">📥 Exportar</button></div></div>
+  </div></div>
+  ${d.data.length===0?'<div class="empty"><span class="e-icon">🔍</span><h3>Sin resultados</h3></div>':`
+  <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap" style="max-height:450px;overflow:auto"><table>
+    <thead><tr><th>Fecha</th><th>Cód.Art.</th><th>Artículo</th><th>Origen</th><th>Cód.Prov.</th><th>Proveedor</th><th>Precio</th><th>Gastos</th><th>Total</th><th>Incoterm</th><th>Acc.</th></tr></thead>
+    <tbody>${d.data.map(p=>`<tr><td>${fmtDate(p.fecha_oferta)}</td><td>${p.articulo_id}</td><td>${p.articulo_desc||''}</td><td>${p.origen||''}</td><td>${p.proveedor_id}</td><td>${p.proveedor_nombre||''}</td><td class="text-right">${fmt(parseFloat(p.precio_compra||0))} ${p.moneda_compra||''}</td><td class="text-right">${fmt(parseFloat(p.gastos||0))}</td><td class="text-right font-bold">${fmt(parseFloat(p.total||0))} €</td><td>${p.icoterm||''}</td><td><button class="btn btn-ghost btn-sm" onclick="delP('${p.id}')">🗑️</button></td></tr>`).join('')}</tbody>
+  </table></div>
+  ${tp>1?`<div class="pagination"><span style="font-size:11px;color:var(--text3)">Pág ${f.page+1} de ${tp}</span><div><button class="btn btn-ghost btn-sm" ${f.page===0?'disabled':''} onclick="searchP(${f.page-1})">←</button> <button class="btn btn-ghost btn-sm" ${f.page>=tp-1?'disabled':''} onclick="searchP(${f.page+1})">→</button></div></div>`:''}
+  </div></div>`}`;
+  ['f-prov','f-art','f-orig'].forEach(id=>{const el=document.getElementById(id);if(el)el.onkeydown=e=>{if(e.key==='Enter')searchP();};});
+}
+function searchP(page=0){renderBusqueda($('#content'),{proveedor:$('#f-prov')?.value||'',articulo:$('#f-art')?.value||'',origen:$('#f-orig')?.value||'',fecha_desde:$('#f-desde')?.value||'',fecha_hasta:$('#f-hasta')?.value||'',texto:'',page});}
+async function delP(id){if(!confirm('¿Eliminar?'))return;await api(`/api/precios/${id}`,{method:'DELETE'});toast('Eliminado');searchP();}
+function exportP(){const prov=$('#f-prov')?.value||'',art=$('#f-art')?.value||'',orig=$('#f-orig')?.value||'',desde=$('#f-desde')?.value||'',hasta=$('#f-hasta')?.value||'';window.open(`/api/precios/export?proveedor=${encodeURIComponent(prov)}&articulo=${encodeURIComponent(art)}&origen=${encodeURIComponent(orig)}&fecha_desde=${desde}&fecha_hasta=${hasta}`);}
+
+// ============================================================
+// COMPARATIVA — con filtro de origen
+// ============================================================
+async function renderComparativa(c){
+  const dash=await api('/api/analisis/dashboard').catch(()=>({articulos_con_precios:[]}));
+  const artOpts=dash.articulos_con_precios?.map(a=>`<option value="${a.id}">${a.id} - ${a.desc}</option>`).join('')||'';
+  c.innerHTML=`<div class="card"><div class="card-body"><div class="form-grid cols-2"><div class="form-group"><label class="form-label">Artículo</label><select id="comp-art" class="form-select" onchange="loadComp()"><option value="">Elige artículo...</option>${artOpts}</select></div><div class="form-group"><label class="form-label">Origen (opcional)</label><select id="comp-orig" class="form-select" onchange="loadComp()"><option value="">Todos los orígenes</option></select></div></div></div></div><div id="comp-res"><div class="empty"><span class="e-icon">⚖️</span><h3>Selecciona un artículo</h3></div></div>`;
+}
+async function loadComp(){
+  const artId=$('#comp-art').value,origen=$('#comp-orig').value,target=$('#comp-res');
+  if(!artId){target.innerHTML='<div class="empty"><span class="e-icon">⚖️</span><h3>Selecciona un artículo</h3></div>';return;}
+  destroyCharts();
+  const d=await api(`/api/analisis/comparativa/${encodeURIComponent(artId)}?origen=${encodeURIComponent(origen)}`);
+  // Update origin dropdown
+  const origSel=$('#comp-orig');const curOrig=origSel.value;
+  origSel.innerHTML='<option value="">Todos los orígenes</option>'+(d.origenes_disponibles||[]).map(o=>`<option value="${o}" ${o===curOrig?'selected':''}>${o}</option>`).join('');
+  if(!d.proveedores.length){target.innerHTML='<div class="empty"><span class="e-icon">📋</span><h3>Sin datos</h3></div>';return;}
+  target.innerHTML=`
+    <div class="card"><div class="card-header"><h3>Comparativa ${origen?'('+origen+')':''}</h3></div><div class="card-body" style="padding:0"><div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Proveedor</th><th>Último Precio</th><th>Fecha</th><th>Origen</th><th>Dif. vs Mejor</th><th>Media</th><th>Mín</th><th>Máx</th><th>Estabilidad</th><th>Ofertas</th></tr></thead>
+    <tbody>${d.proveedores.map((r,i)=>`<tr class="${r.is_best?'best':''}"><td><span class="badge ${i===0?'badge-green':'badge-blue'}" style="width:24px;justify-content:center">${i+1}</span></td><td class="font-bold">${r.nombre} ${r.is_best?'<span class="badge badge-green">Mejor</span>':''}</td><td class="text-right font-bold">${fmt(r.last_price)} €</td><td>${fmtDate(r.last_date)}</td><td>${r.last_origen||r.origenes?.join(', ')||''}</td><td class="text-right">${r.is_best?'<span style="color:var(--green)">—</span>':`<span style="color:var(--red)">+${r.diff_pct}%</span>`}</td><td class="text-right">${fmt(r.avg)} €</td><td class="text-right">${fmt(r.min)} €</td><td class="text-right">${fmt(r.max)} €</td><td class="text-center"><span class="badge ${r.stability>90?'badge-green':r.stability>70?'badge-amber':'badge-red'}">${r.stability}%</span></td><td class="text-center">${r.count}</td></tr>`).join('')}</tbody></table></div></div></div>
+    <div class="chart-row">
+      <div class="card"><div class="card-header"><h3>Precios</h3></div><div class="card-body"><div class="chart-container"><canvas id="cc-p"></canvas></div></div></div>
+      <div class="card"><div class="card-header"><h3>Estabilidad</h3></div><div class="card-body"><div class="chart-container"><canvas id="cc-s"></canvas></div></div></div>
+    </div>`;
+  chartInstances.cp=new Chart($('#cc-p'),{type:'bar',data:{labels:d.proveedores.map(p=>p.nombre.substring(0,20)),datasets:[{label:'Último',data:d.proveedores.map(p=>p.last_price),backgroundColor:d.proveedores.map(p=>p.is_best?'#16a34a':'#64748b'),borderRadius:4},{label:'Media',data:d.proveedores.map(p=>p.avg),backgroundColor:'#93c5fd',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false}});
+  chartInstances.cs=new Chart($('#cc-s'),{type:'bar',data:{labels:d.proveedores.map(p=>p.nombre.substring(0,20)),datasets:[{label:'Estabilidad %',data:d.proveedores.map(p=>p.stability),backgroundColor:d.proveedores.map(p=>p.stability>90?'#16a34a':p.stability>70?'#d97706':'#dc2626'),borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{max:100}}}});
+}
+
+// ============================================================
+// EVOLUCIÓN — con filtro de origen
+// ============================================================
+async function renderEvolucion(c){
+  const dash=await api('/api/analisis/dashboard').catch(()=>({articulos_con_precios:[]}));
+  const artOpts=dash.articulos_con_precios?.map(a=>`<option value="${a.id}">${a.id} - ${a.desc}</option>`).join('')||'';
+  c.innerHTML=`<div class="card"><div class="card-body"><div class="form-grid cols-2"><div class="form-group"><label class="form-label">Artículo</label><select id="evo-art" class="form-select" onchange="loadEvo()"><option value="">Elige artículo...</option>${artOpts}</select></div><div class="form-group"><label class="form-label">Origen (opcional)</label><select id="evo-orig" class="form-select" onchange="loadEvo()"><option value="">Todos los orígenes</option></select></div></div><div id="evo-provs" style="margin-top:10px"></div></div></div><div id="evo-res"><div class="empty"><span class="e-icon">📈</span><h3>Selecciona un artículo</h3></div></div>`;
+}
+async function loadEvo(){
+  const artId=$('#evo-art').value,origen=$('#evo-orig').value,target=$('#evo-res');
+  if(!artId){target.innerHTML='<div class="empty"><span class="e-icon">📈</span><h3>Selecciona un artículo</h3></div>';return;}
+  destroyCharts();
+  const d=await api(`/api/analisis/evolucion/${encodeURIComponent(artId)}?origen=${encodeURIComponent(origen)}`);
+  const origSel=$('#evo-orig');const cur=origSel.value;
+  origSel.innerHTML='<option value="">Todos los orígenes</option>'+(d.origenes_disponibles||[]).map(o=>`<option value="${o}" ${o===cur?'selected':''}>${o}</option>`).join('');
+  $('#evo-provs').innerHTML=d.proveedores.map((p,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;font-size:12px;font-weight:600;color:var(--text2)"><span style="width:10px;height:10px;border-radius:50%;background:${COLORS[i%COLORS.length]};display:inline-block"></span>${p}</span>`).join('');
+  if(d.series.length<2){target.innerHTML='<div class="empty"><span class="e-icon">📊</span><h3>Datos insuficientes</h3><p>Se necesitan al menos 2 fechas distintas.</p></div>';return;}
+  target.innerHTML=`<div class="card"><div class="card-header"><h3>Evolución ${origen?'('+origen+')':''}</h3></div><div class="card-body"><div style="height:400px"><canvas id="evo-ch"></canvas></div></div></div>`;
+  chartInstances.evo=new Chart($('#evo-ch'),{type:'line',data:{labels:d.series.map(s=>s.fecha),datasets:d.proveedores.map((p,i)=>({label:p,data:d.series.map(s=>s[p]??null),borderColor:COLORS[i%COLORS.length],backgroundColor:COLORS[i%COLORS.length]+'20',borderWidth:2.5,tension:.3,pointRadius:4,spanGaps:true}))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false}}});
+}
+
+// ============================================================
+// AYUDA A DECISIÓN — con origen + fecha último precio
+// ============================================================
+async function renderDecision(c){
+  const dash=await api('/api/analisis/dashboard').catch(()=>({articulos_con_precios:[]}));
+  const artOpts=dash.articulos_con_precios?.map(a=>`<option value="${a.id}">${a.id} - ${a.desc}</option>`).join('')||'';
+  c.innerHTML=`<div class="card"><div class="card-body"><div class="form-grid cols-2"><div class="form-group"><label class="form-label">Artículo a analizar</label><select id="dec-art" class="form-select" onchange="loadDec()"><option value="">Elige artículo...</option>${artOpts}</select></div><div class="form-group"><label class="form-label">Origen (opcional)</label><select id="dec-orig" class="form-select" onchange="loadDec()"><option value="">Todos los orígenes</option></select></div></div></div></div><div id="dec-res"><div class="empty"><span class="e-icon">🎯</span><h3>Ayuda a la Decisión</h3><p>Selecciona un artículo para el análisis.</p></div></div>`;
+}
+async function loadDec(){
+  const artId=$('#dec-art').value,origen=$('#dec-orig').value,target=$('#dec-res');
+  if(!artId){target.innerHTML='<div class="empty"><span class="e-icon">🎯</span><h3>Selecciona un artículo</h3></div>';return;}
+  destroyCharts();
+  const d=await api(`/api/analisis/decision/${encodeURIComponent(artId)}?origen=${encodeURIComponent(origen)}`);
+  const origSel=$('#dec-orig');const cur=origSel.value;
+  origSel.innerHTML='<option value="">Todos los orígenes</option>'+(d.origenes_disponibles||[]).map(o=>`<option value="${o}" ${o===cur?'selected':''}>${o}</option>`).join('');
+  if(!d.scores.length){target.innerHTML='<div class="empty"><span class="e-icon">📋</span><h3>Sin datos</h3></div>';return;}
+  const best=d.scores[0];
+  target.innerHTML=`
+    <div class="recommendation"><div class="r-icon">🏆</div><div><h3>Recomendación: <span style="color:var(--green)">${best.name}</span></h3><p>Puntuación: <strong style="color:var(--green)">${best.total_score}/100</strong> — Último precio: <strong>${fmt(best.last_price)} €</strong> (${fmtDate(best.last_date)}) ${best.last_origen?'— Origen: <strong>'+best.last_origen+'</strong>':''}</p><div class="reasons">${best.reasons.map(r=>`<span class="reason">${r}</span>`).join('')}</div></div></div>
+    <div class="card"><div class="card-header"><h3>🔍 Metodología de puntuación (transparente)</h3></div><div class="card-body"><div class="methods-grid"><div class="method-box"><div class="weight">40%</div><div class="label">Precio</div><div class="desc">Proximidad al mejor</div></div><div class="method-box"><div class="weight">20%</div><div class="label">Estabilidad</div><div class="desc">Poca variación</div></div><div class="method-box"><div class="weight">15%</div><div class="label">Tendencia</div><div class="desc">Dirección precio</div></div><div class="method-box"><div class="weight">10%</div><div class="label">Frecuencia</div><div class="desc">Actividad reciente</div></div><div class="method-box"><div class="weight">15%</div><div class="label">vs Mercado</div><div class="desc">Desviación vs media</div></div></div></div></div>
+    <div class="card"><div class="card-header"><h3>Ranking detallado ${origen?'('+origen+')':''}</h3></div><div class="card-body" style="padding:0"><div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Proveedor</th><th>Puntuación</th><th>Último Precio</th><th>Fecha</th><th>Origen</th><th>Precio (40%)</th><th>Estab. (20%)</th><th>Tend. (15%)</th><th>Frec. (10%)</th><th>Merc. (15%)</th></tr></thead>
+    <tbody>${d.scores.map((s,i)=>`<tr class="${i===0?'best':''}">
+      <td><span class="badge ${i===0?'badge-green':i<3?'badge-blue':'badge-amber'}" style="width:24px;justify-content:center">${i+1}</span></td>
+      <td class="font-bold">${s.name}</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div class="score-bar"><div class="score-fill" style="width:${s.total_score}%"></div></div><span style="font-size:11px;font-weight:700">${s.total_score}</span></div></td>
+      <td class="text-right font-bold">${fmt(s.last_price)} €</td>
+      <td>${fmtDate(s.last_date)}</td>
+      <td>${s.last_origen||s.origenes?.join(', ')||''}</td>
+      <td class="text-center"><span class="badge ${s.price_score>70?'badge-green':s.price_score>40?'badge-amber':'badge-red'}">${s.price_score}</span></td>
+      <td class="text-center"><span class="badge ${s.stability_score>70?'badge-green':s.stability_score>40?'badge-amber':'badge-red'}">${s.stability_score}</span></td>
+      <td class="text-center"><span class="badge ${s.trend_score>70?'badge-green':s.trend_score>40?'badge-amber':'badge-red'}">${s.trend_score}</span></td>
+      <td class="text-center"><span class="badge ${s.freq_score>70?'badge-green':s.freq_score>40?'badge-amber':'badge-red'}">${s.freq_score}</span></td>
+      <td class="text-center"><span class="badge ${s.dev_score>70?'badge-green':s.dev_score>40?'badge-amber':'badge-red'}">${s.dev_score}</span></td>
+    </tr>`).join('')}</tbody></table></div></div></div>
+    <div class="card"><div class="card-header"><h3>Perfil radar comparativo</h3></div><div class="card-body"><div style="height:350px"><canvas id="dec-rad"></canvas></div></div></div>`;
+  const top4=d.scores.slice(0,4);
+  chartInstances.radar=new Chart($('#dec-rad'),{type:'radar',data:{labels:['Precio','Estabilidad','Tendencia','Frecuencia','vs Mercado'],datasets:top4.map((s,i)=>({label:s.name,data:[s.price_score,s.stability_score,s.trend_score,s.freq_score,s.dev_score],borderColor:COLORS[i],backgroundColor:COLORS[i]+'20',borderWidth:2,pointRadius:3}))},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:100,ticks:{stepSize:20}}}}});
+}
+
+// ============================================================
+// DATOS MAESTROS
+// ============================================================
+async function renderMaestros(c){
+  const tables=['articulos','proveedores','origenes','monedas','icoterms','logisticas'];
+  const labels={articulos:'📦 Artículos',proveedores:'🏢 Proveedores',origenes:'🌍 Orígenes',monedas:'💱 Monedas',icoterms:'🚢 Incoterms',logisticas:'📦 Logísticas'};
+  c.innerHTML=`<div class="tabs">${tables.map(t=>`<button class="tab ${maestroTab===t?'active':''}" onclick="maestroTab='${t}';renderMaestros($('#content'))">${labels[t]} (${CACHE[t].length})</button>`).join('')}</div>
+    <div class="card"><div class="card-header"><div><h3>${labels[maestroTab]}</h3><span style="font-size:11px;color:var(--text3)">${CACHE[maestroTab].length} registros</span></div><div style="display:flex;gap:8px"><label class="btn btn-primary" style="cursor:pointer">📤 Importar CSV<input type="file" accept=".csv,.txt" style="display:none" onchange="impM(this)"></label><button class="btn btn-secondary" onclick="expM()" ${!CACHE[maestroTab].length?'disabled':''}>📥 Exportar</button><button class="btn btn-danger btn-sm" onclick="clrM()" ${!CACHE[maestroTab].length?'disabled':''}>🗑️ Vaciar</button></div></div><div class="card-body" id="mc"></div></div>`;
+  const data=CACHE[maestroTab],mc=$('#mc');
+  if(!data.length){mc.innerHTML='<div class="empty"><span class="e-icon">📤</span><h3>Sin datos</h3><p>Importa un CSV.</p></div>';return;}
+  const cols=Object.keys(data[0]),show=cols.slice(0,10);
+  mc.innerHTML=`<div class="table-wrap" style="max-height:450px;overflow:auto"><table><thead><tr>${show.map(c=>`<th>${c}</th>`).join('')}${cols.length>10?'<th>...</th>':''}</tr></thead><tbody>${data.slice(0,100).map(r=>`<tr>${show.map(c=>`<td>${(r[c]||'').toString().substring(0,40)}</td>`).join('')}${cols.length>10?`<td style="color:var(--text3)">+${cols.length-10}</td>`:''}</tr>`).join('')}</tbody></table></div>${data.length>100?`<p style="text-align:center;font-size:11px;color:var(--text3);margin-top:8px">Mostrando 100 de ${data.length}</p>`:''}`;
+}
+async function impM(input){const f=input.files[0];if(!f)return;const fd=new FormData();fd.append('file',f);const r=await api(`/api/maestros/${maestroTab}/import`,{method:'POST',body:fd});toast(`${maestroTab}: ${r.added} nuevos, ${r.updated} actualizados`);await loadCache();renderMaestros($('#content'));input.value='';}
+function expM(){window.open(`/api/maestros/${maestroTab}/export`);}
+async function clrM(){if(!confirm(`¿Eliminar todos los datos de ${maestroTab}?`))return;await api(`/api/maestros/${maestroTab}`,{method:'DELETE'});toast(`${maestroTab} vaciada`);await loadCache();renderMaestros($('#content'));}
+
+// ============================================================
+// AUDITORÍA
+// ============================================================
+async function renderAudit(c){
+  c.innerHTML=`<div class="card"><div class="card-body"><div style="display:flex;gap:10px;align-items:end"><div class="form-group" style="flex:1"><label class="form-label">Buscar</label><input class="form-input" id="au-s" placeholder="Buscar..." onkeydown="if(event.key==='Enter')loadAu()"></div><button class="btn btn-ghost btn-sm" onclick="loadAu()">🔍</button><button class="btn btn-secondary btn-sm" onclick="window.open('/api/audit/export')">📥</button></div></div></div><div id="au-res"></div>`;
+  loadAu();
+}
+async function loadAu(){
+  const s=$('#au-s')?.value||'';const d=await api(`/api/audit?search=${encodeURIComponent(s)}`);const t=$('#au-res');
+  if(!d.data.length){t.innerHTML='<div class="empty"><span class="e-icon">📝</span><h3>Sin registros</h3></div>';return;}
+  t.innerHTML=`<div class="card"><div class="card-body" style="padding:0"><div class="table-wrap" style="max-height:500px;overflow:auto"><table><thead><tr><th>Fecha/Hora</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>${d.data.map(a=>`<tr><td style="white-space:nowrap">${new Date(a.ts).toLocaleString('es-ES')}</td><td>${a.user}</td><td><span class="badge badge-blue">${a.action}</span></td><td style="max-width:400px;color:var(--text3)">${a.detail||''}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+}
+
+// INIT
+renderNav();renderPage();
+</script>
+</body>
+</html>
